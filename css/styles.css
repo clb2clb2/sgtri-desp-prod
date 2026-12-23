@@ -2313,8 +2313,9 @@ input.num-spinner::-webkit-inner-spin-button {
 }
 
 /* Línea normal */
+/* La descripción ocupa lo que dejan los campos numéricos, que tienen ancho fijo */
 .esp-linea-normal .esp-desc {
-  flex: 0 0 50%;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -2322,7 +2323,7 @@ input.num-spinner::-webkit-inner-spin-button {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  flex: 1;
+  flex: 0 0 auto;
 }
 
 .esp-bracket {
@@ -2338,14 +2339,20 @@ input.num-spinner::-webkit-inner-spin-button {
   padding: 0 0.2rem;
 }
 
-.esp-importe,
-.esp-total {
-  width: 100px;
+/* Ancho fijo con "width" y "flex" a la vez. El selector de dos clases pesa más que la regla
+   general input[type="text"] (width: 100%); sin "width", Firefox mide la fila de números
+   como si cada campo ocupara el 100 % y deja la descripción casi sin ancho.
+   Importe y total caben "-8.888,88 €". */
+.esp-num-wrapper .esp-importe,
+.esp-num-wrapper .esp-total {
+  width: 98px;
+  flex: 0 0 98px;
   text-align: right;
 }
 
-.esp-cantidad {
-  width: 60px;
+.esp-num-wrapper .esp-cantidad {
+  width: 56px;
+  flex: 0 0 56px;
   text-align: center;
 }
 

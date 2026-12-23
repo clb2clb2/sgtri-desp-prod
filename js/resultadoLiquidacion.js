@@ -496,10 +496,10 @@
   /**
    * Agrupa los descuentos por tipo y suma los importes.
    * @param {Array} descuentos - Array de descuentos de ajustes
-   * @returns {Object} { MNT, ALJ, KLM, HON, INS, OTR } (number)
+   * @returns {Object} { MNT, ALJ, KLM, HON, INS, ESP, OTR } (number)
    */
   function agruparDescuentosPorTipo(descuentos) {
-    const agrupados = { MNT: 0, ALJ: 0, KLM: 0, HON: 0, INS: 0, OTR: 0 };
+    const agrupados = { MNT: 0, ALJ: 0, KLM: 0, HON: 0, INS: 0, ESP: 0, OTR: 0 };
     
     descuentos.forEach(d => {
       if (agrupados.hasOwnProperty(d.tipo)) {
@@ -526,7 +526,8 @@
 
     // Obtener datos del desplazamiento especial (si existe)
     const datosEspecial = global.uiDesplazamientoEspecial?.getDatosParaLiquidacion?.() || null;
-    const totalEspecial = datosEspecial?.total || 0;
+    // Sus líneas admiten importes negativos (descuentos), pero su total no baja de 0
+    const totalEspecial = Math.max(0, datosEspecial?.total || 0);
     const irpfEspecial = datosEspecial?.irpf || 0;
 
     // Descuentos por tipo
@@ -542,12 +543,13 @@
     const netoOtrosGastos = Math.max(0, totales.otrosGastos - descuentosOtrosGastos);
     const netoHonorarios = Math.max(0, honorarios - descuentosAgrupados.HON);
     const netoInscripcion = Math.max(0, gastosInscripcion - descuentosAgrupados.INS);
+    // Al desplazamiento especial solo le afectan los descuentos ESP (no cambian su IRPF)
+    const netoEspecial = Math.max(0, totalEspecial - descuentosAgrupados.ESP);
 
     // Total de la liquidación (incluye gastos inscripción, honorarios y desplazamiento especial)
-    // El desplazamiento especial NO se ve afectado por los descuentos de ajustes
     const totalAntesFinanciacion = round2(
       netoManutencion + netoAlojamiento + netoKilometraje + netoOtrosGastos +
-      netoInscripcion + netoHonorarios + totalEspecial
+      netoInscripcion + netoHonorarios + netoEspecial
     );
 
     // Calcular descuento por financiación máxima
@@ -608,7 +610,8 @@
         kilometraje: netoKilometraje,
         otrosGastos: netoOtrosGastos,
         honorarios: netoHonorarios,
-        inscripcion: netoInscripcion
+        inscripcion: netoInscripcion,
+        especial: netoEspecial
       },
       diasRetencionCongreso,
       reduccionIrpfCongreso,
@@ -641,8 +644,10 @@
    */
   function lineaDescuento(tipoLabel, motivo, amount) {
     const motivoStr = motivo ? ` <em>[ ${motivo} ]</em>` : '';
+    // Sin tipo (descuentos ESP): solo el texto del usuario
+    const label = tipoLabel ? `Descuento ${tipoLabel.toLowerCase()}${motivoStr}` : (motivo || 'Descuento');
     return `<div class="resultado-line">
-      <span class="resultado-label">Descuento ${tipoLabel.toLowerCase()}${motivoStr}</span>
+      <span class="resultado-label">${label}</span>
       <span class="resultado-leader" aria-hidden="true"></span>
       <span class="resultado-amount">−${fmt(amount)} €</span>
     </div>`;
@@ -768,7 +773,8 @@
 
     // Descuentos de ajustes
     datos.descuentosAjustes.forEach(d => {
-      const tipoNombre = getTipoNombre(d.tipo);
+      // Los descuentos del desplazamiento especial muestran solo el motivo
+      const tipoNombre = d.tipo === 'ESP' ? null : getTipoNombre(d.tipo);
       lines.push(lineaDescuento(tipoNombre, d.motivo, d.importe));
     });
 
@@ -828,6 +834,7 @@
       KLM: 'kilometraje',
       HON: 'honorarios',
       INS: 'inscripción en congreso',
+      ESP: 'desplazamiento especial',
       OTR: 'otros gastos'
     };
     return nombres[tipo] || tipo;

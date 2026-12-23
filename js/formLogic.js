@@ -546,6 +546,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
 
   /**
+   * Signo de un importe que admite negativos (clase .admite-negativo, p. ej. las líneas
+   * de la ficha especial): '-' si el texto empieza por él; '' en cualquier otro caso.
+   * @param {HTMLInputElement} el
+   * @param {string} texto
+   * @returns {string}
+   */
+  function signoNegativo(el, texto) {
+    return el.classList.contains('admite-negativo') && /^\s*-/.test(texto || '') ? '-' : '';
+  }
+
+  /**
    * Handler delegado para sanitización de inputs en tiempo real.
    */
   document.addEventListener('input', (e) => {
@@ -719,7 +730,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let s = (valAloj || '').replace(/\./g, ',').replace(/[^0-9,]/g, '');
         const parts = s.split(',');
         if (parts.length > 2) s = parts[0] + ',' + parts.slice(1).join('');
-        return s;
+        return signoNegativo(el, valAloj) + s;
       });
       return;
     }
@@ -906,7 +917,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.classList && el.classList.contains('format-alojamiento')) {
       const raw = (el.value || '').toString();
       if (raw.trim() === '') { el.value = ''; return; }
-      const cleaned = raw.replace(/[^0-9,\.]/g, '').replace(/,/g, '.');
+      const cleaned = signoNegativo(el, raw) + raw.replace(/[^0-9,\.]/g, '').replace(/,/g, '.');
       const num = parseFloat(cleaned || '0');
       if (isNaN(num) || num === 0) { el.value = ''; return; }
       const parts = num.toFixed(2).split('.');
@@ -1296,6 +1307,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let core = v.replace(/\s*€\s*$/, '').replace(/\./g, '').replace(/[^0-9,]/g, '');
       const parts = core.split(',');
       if (parts.length > 2) core = parts[0] + ',' + parts.slice(1).join('');
+      core = signoNegativo(el, v) + core;
       if (core !== el.value) el.value = core;
       try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) { /* ignore */ }
       return;

@@ -1806,13 +1806,18 @@
 
       // Añadir descuentos del array ajustes
       descuentos.forEach(d => {
-        const tipoNombre = tiposDescuento[d.tipo] || d.tipo;
-        lineasDescuentos.push({
-          text: [
-            { text: `${tipoNombre}: `, style: 'tablaEtiqueta' },
-            { text: d.motivo || '', style: 'tablaDato' }
-          ]
-        });
+        // Los descuentos del desplazamiento especial (ESP) muestran solo el motivo
+        if (d.tipo === 'ESP') {
+          lineasDescuentos.push({ text: d.motivo || 'Descuento', style: 'tablaDato' });
+        } else {
+          const tipoNombre = tiposDescuento[d.tipo] || d.tipo;
+          lineasDescuentos.push({
+            text: [
+              { text: `${tipoNombre}: `, style: 'tablaEtiqueta' },
+              { text: d.motivo || '', style: 'tablaDato' }
+            ]
+          });
+        }
         importesDescuentos.push({
           text: '-' + fmtEuro(parseEuroNumber(d.importe)),
           style: 'tablaDato',

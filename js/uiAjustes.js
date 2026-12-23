@@ -53,6 +53,7 @@
     const cfg = global.tipoLiquidacion?.getConfig?.() || {};
     if (tipo === 'HON') return !!cfg.mostrarHonorarios;
     if (tipo === 'INS') return !!cfg.mostrarEventos;
+    if (tipo === 'ESP') return !!cfg.permitirEspecial;
     return true;
   }
 

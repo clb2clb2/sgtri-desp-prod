@@ -119,7 +119,7 @@
     // Campo importe unitario (€)
     const inputImporte = document.createElement('input');
     inputImporte.type = 'text';
-    inputImporte.className = 'esp-importe format-alojamiento';
+    inputImporte.className = 'esp-importe format-alojamiento admite-negativo';
     inputImporte.placeholder = '0,00 €';
     inputImporte.maxLength = 12;
     inputImporte.addEventListener('blur', () => {
@@ -162,7 +162,7 @@
     // Campo total (€)
     const inputTotal = document.createElement('input');
     inputTotal.type = 'text';
-    inputTotal.className = 'esp-total format-alojamiento';
+    inputTotal.className = 'esp-total format-alojamiento admite-negativo';
     inputTotal.placeholder = '0,00 €';
     inputTotal.maxLength = 12;
     inputTotal.addEventListener('blur', () => {
